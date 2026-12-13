@@ -1,0 +1,14 @@
+{
+  "name": "lig4-distribuido",
+  "version": "2.0.0",
+  "description": "Jogo Lig 4 distribuído em tempo real via WebSockets (Sistemas Distribuídos - UTFPR)",
+  "main": "servidor.js",
+  "author": "Pedro Borges de Araujo (RA 2614960)",
+  "scripts": {
+    "start": "node servidor.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

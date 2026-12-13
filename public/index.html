@@ -1,0 +1,170 @@
+<!--
+  Arquivo: public/index.html
+  Descrição: Estrutura semântica da interface web do Lig 4 Distribuído,
+             contendo cabeçalho com status de rede, login, lobby (jogadores online, desafios,
+             ranking e fila rápida), tela de espera, tabuleiro interativo, placar
+             e painel de chat em tempo real.
+  Autor: Pedro Borges de Araujo (RA: 2614960)
+  Data de criação: 08/12/2026
+  Data de atualização: 12/12/2026
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lig 4 Distribuído — Sistemas Distribuídos</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="cabecalho-titulo">
+      <div class="logo-pecas" aria-hidden="true">
+        <span class="mini-peca vermelho"></span>
+        <span class="mini-peca amarelo"></span>
+      </div>
+      <div>
+        <h1>Lig 4 Distribuído</h1>
+        <p class="subtitulo">UTFPR • Sistemas Distribuídos (WebSocket em Tempo Real)</p>
+      </div>
+    </div>
+    <div id="indicadorConexao" class="badge-conexao conectando" aria-live="polite">
+      <span class="ponto-status"></span>
+      <span id="textoConexao">Conectando...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Toast para mensagens de erro ou aviso do servidor -->
+    <div id="notificacao" class="notificacao" role="alert" hidden></div>
+
+    <!-- TELA 0: LOGIN / CADASTRO -->
+    <section id="telaLogin" class="cartao lobby">
+      <h2>Entrar no Jogo</h2>
+      <p class="descricao-lobby">Entre com sua conta ou crie uma nova para jogar e aparecer no ranking.</p>
+      <form id="formLogin" class="campo-apelido">
+        <label for="campoUsuario">Usuário</label>
+        <input id="campoUsuario" type="text" maxlength="15" autocomplete="username" required>
+        <label for="campoSenha">Senha</label>
+        <input id="campoSenha" type="password" maxlength="64" autocomplete="current-password" required>
+        <div class="acoes-login">
+          <button type="submit" class="botao primario">Entrar</button>
+          <button id="botaoCadastrar" type="button" class="botao secundario">Criar conta</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TELA 1: LOBBY (jogadores online, desafios e ranking) -->
+    <section id="telaLobby" class="cartao lobby" hidden>
+      <h2>Olá, <span id="nomeLogado"></span>!</h2>
+      <button id="botaoEntrarFila" type="button" class="botao primario">Partida rápida (fila)</button>
+      <h3>Jogadores online</h3>
+      <ul id="listaJogadores" class="lista-lobby"></ul>
+      <h3>Ranking</h3>
+      <table class="tabela-ranking">
+        <thead><tr><th>#</th><th>Jogador</th><th>V</th><th>D</th><th>E</th></tr></thead>
+        <tbody id="corpoRanking"></tbody>
+      </table>
+    </section>
+
+    <!-- Convite de desafio recebido -->
+    <div id="caixaDesafio" class="cartao caixa-desafio" role="alertdialog" hidden>
+      <p><strong id="nomeDesafiante"></strong> desafiou você!</p>
+      <button id="botaoAceitarDesafio" type="button" class="botao primario">Aceitar</button>
+      <button id="botaoRecusarDesafio" type="button" class="botao contorno">Recusar</button>
+    </div>
+
+    <!-- TELA 2: AGUARDANDO ADVERSÁRIO -->
+    <section id="telaEspera" class="cartao espera" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <h2 id="tituloEspera">Procurando adversário...</h2>
+      <p id="subtituloEspera" class="descricao-lobby">
+        Você está na fila de emparceiramento do servidor.
+      </p>
+
+      <button id="botaoCancelarEspera" type="button" class="botao perigo-suave">
+        Cancelar e voltar ao lobby
+      </button>
+    </section>
+
+    <!-- TELA 3: PARTIDA EM ANDAMENTO -->
+    <section id="telaPartida" class="layout-partida" hidden>
+      <div class="coluna-jogo">
+        <!-- Placar e identificação da partida -->
+        <div class="cartao placar-cartao">
+          <div class="meta-partida">
+            <span id="infoPartida" class="tag-meta">Partida #1 • Rodada 1</span>
+            <button id="botaoSairPartida" type="button" class="botao-texto">Sair da partida</button>
+          </div>
+
+          <div class="placar">
+            <div id="cartaoJogador1" class="jogador-bloco">
+              <span class="disco-mini vermelho" aria-hidden="true"></span>
+              <div class="jogador-dados">
+                <span id="nomeJogador1" class="jogador-nome">Jogador 1</span>
+                <span id="etiquetaJogador1" class="jogador-etiqueta">Vermelho</span>
+              </div>
+              <strong id="pontosJogador1" class="jogador-pontos">0</strong>
+            </div>
+
+            <div class="empates-bloco">
+              <span class="empates-rotulo">Empates</span>
+              <strong id="pontosEmpates" class="empates-valor">0</strong>
+            </div>
+
+            <div id="cartaoJogador2" class="jogador-bloco">
+              <strong id="pontosJogador2" class="jogador-pontos">0</strong>
+              <div class="jogador-dados alinhamento-direita">
+                <span id="nomeJogador2" class="jogador-nome">Jogador 2</span>
+                <span id="etiquetaJogador2" class="jogador-etiqueta">Amarelo</span>
+              </div>
+              <span class="disco-mini amarelo" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <p id="statusPartida" class="barra-status" aria-live="polite">
+            Aguardando início...
+          </p>
+        </div>
+
+        <!-- Tabuleiro com barra de pré-visualização por coluna -->
+        <div class="area-tabuleiro">
+          <div id="indicadoresColuna" class="indicadores-coluna" aria-hidden="true"></div>
+          <div id="tabuleiro" class="tabuleiro" role="grid" aria-label="Tabuleiro de Lig 4"></div>
+        </div>
+
+        <!-- Controles pós-rodada (revanche / voltar ao lobby) -->
+        <div id="acoesPosJogo" class="acoes-pos-jogo" hidden>
+          <button id="botaoRevanche" type="button" class="botao primario">
+            Pedir Revanche
+          </button>
+          <button id="botaoVoltarLobby" type="button" class="botao contorno">
+            Voltar ao Lobby
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel lateral de Chat em tempo real -->
+      <aside class="cartao painel-chat" aria-label="Chat da partida">
+        <div class="chat-cabecalho">
+          <h3>Chat da Partida</h3>
+          <span class="chat-sub">Canal isolado via WebSocket</span>
+        </div>
+        <ul id="listaMensagens" class="lista-mensagens" aria-live="polite"></ul>
+        <form id="formChat" class="form-chat">
+          <input
+            id="campoChat"
+            type="text"
+            maxlength="200"
+            placeholder="Digite uma mensagem..."
+            autocomplete="off"
+          >
+          <button type="submit" class="botao primario pequeno">Enviar</button>
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <script src="cliente.js"></script>
+</body>
+</html>
